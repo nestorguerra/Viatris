@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>RehabTrack · Seguimiento del Dolor</title>
+<meta name="description" content="App de seguimiento y manejo del dolor para pacientes en rehabilitación. Diseñada para profesionales médicos.">
+<meta name="theme-color" content="#1B6B5A">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="apple-touch-icon" href="assets/icon-192.png">
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Fraunces:opsz,wght@9..144,300;9..144,500;9..144,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav">
+  <div class="nav-item active" data-screen="home" onclick="showScreen('home')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9,22 9,12 15,12 15,22"/></svg>
+    <span>Inicio</span>
+  </div>
+  <div class="nav-item" data-screen="patients" onclick="showScreen('patients')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+    <span>Pacientes</span>
+  </div>
+  <div class="nav-center" onclick="openNewEntry()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+  </div>
+  <div class="nav-item" data-screen="history" onclick="showScreen('history')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12,6 12,12 16,14"/></svg>
+    <span>Historial</span>
+  </div>
+  <div class="nav-item" data-screen="settings" onclick="showScreen('settings')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.32 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+    <span>Ajustes</span>
+  </div>
+</nav>
+
+<!-- ============ HOME SCREEN ============ -->
+<div class="screen active" id="screen-home">
+  <div class="status-bar">
+    <span>9:41</span>
+    <div class="status-icons">
+      <svg width="16" height="12" viewBox="0 0 16 12"><rect x="0" y="4" width="3" height="8" rx="1" fill="currentColor"/><rect x="4.5" y="2" width="3" height="10" rx="1" fill="currentColor"/><rect x="9" y="0" width="3" height="12" rx="1" fill="currentColor"/><rect x="13" y="3" width="3" height="9" rx="1" fill="currentColor" opacity=".3"/></svg>
+      <svg width="20" height="12" viewBox="0 0 20 12"><rect x="0" y="0" width="18" height="12" rx="2" stroke="currentColor" fill="none" stroke-width="1.2"/><rect x="18.5" y="3.5" width="1.5" height="5" rx=".75" fill="currentColor"/><rect x="1.5" y="1.5" width="12" height="9" rx="1" fill="currentColor"/></svg>
+    </div>
+  </div>
+  <div class="header">
+    <div class="header-left">
+      <h1>RehabTrack</h1>
+      <p>Dr. García · Rehabilitación</p>
+    </div>
+    <div class="avatar" onclick="showScreen('settings')">DG</div>
+  </div>
+
+  <!-- Alert -->
+  <div class="alert-card warning">
+    <span class="alert-icon">⚠️</span>
+    <div class="alert-content">
+      <div class="alert-title">Dolor escalado</div>
+      <div class="alert-text">María López reporta dolor 8/10 en lumbar · Hace 25 min</div>
+    </div>
+  </div>
+
+  <!-- Patient Banner -->
+  <div class="patient-banner" onclick="showScreen('patients')">
+    <div class="name">María López Fernández</div>
+    <div class="meta">
+      <span>🏥 Lumbalgia crónica</span>
+      <span>📅 Sesión 12/20</span>
+    </div>
+    <div class="patient-stats">
+      <div class="patient-stat">
+        <div class="val">8</div>
+        <div class="label">Dolor actual</div>
+      </div>
+      <div class="patient-stat">
+        <div class="val">5.2</div>
+        <div class="label">Media 7d</div>
+      </div>
+      <div class="patient-stat">
+        <div class="val">-1.3</div>
+        <div class="label">Tendencia</div>
+      </div>
+      <div class="patient-stat">
+        <div class="val">78%</div>
+        <div class="label">Adherencia</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Chart -->
+  <div class="chart-container">
+    <div class="chart-header">
+      <h3>Evolución del dolor</h3>
+      <div class="chart-pills">
+        <button class="chart-pill active" onclick="setChartRange(this,'7d')">7d</button>
+        <button class="chart-pill" onclick="setChartRange(this,'30d')">30d</button>
+        <button class="chart-pill" onclick="setChartRange(this,'90d')">90d</button>
+      </div>
+    </div>
+    <div class="chart-canvas" id="painChart"></div>
+    <div class="chart-labels">
+      <span>Lun</span><span>Mar</span><span>Mié</span><span>Jue</span><span>Vie</span><span>Sáb</span><span>Dom</span>
+    </div>
+  </div>
+
+  <!-- Quick Actions -->
+  <div class="section-title"><h2>Acciones rápidas</h2></div>
+  <div class="quick-actions">
+    <div class="quick-action" onclick="openNewEntry()">
+      <div class="qa-icon">📝</div>
+      <div class="qa-label">Registrar dolor</div>
+      <div class="qa-sub">Nueva entrada</div>
+    </div>
+    <div class="quick-action" onclick="showScreen('bodymap')">
+      <div class="qa-icon">🦴</div>
+      <div class="qa-label">Mapa corporal</div>
+      <div class="qa-sub">Localizar dolor</div>
+    </div>
+    <div class="quick-action" onclick="showScreen('meds')">
+      <div class="qa-icon">💊</div>
+      <div class="qa-label">Medicación</div>
+      <div class="qa-sub">Control fármacos</div>
+    </div>
+    <div class="quick-action" onclick="showScreen('exercises')">
+      <div class="qa-icon">🏋️</div>
+      <div class="qa-label">Ejercicios</div>
+      <div class="qa-sub">Plan terapéutico</div>
+    </div>
+  </div>
+
+  <!-- Recent entries -->
+  <div class="section-title"><h2>Registros de hoy</h2><span class="see-all" onclick="showScreen('history')">Ver todo</span></div>
+  <div class="card">
+    <div class="entry-row">
+      <div class="entry-time">14:30</div>
+      <div class="entry-pain-indicator" style="background:#F44336">8</div>
+      <div class="entry-details">
+        <div class="zone">Zona lumbar</div>
+        <div class="notes">Después de caminar 20min. Dolor punzante</div>
+      </div>
+      <div class="entry-tag" style="background:var(--danger-light);color:var(--danger)">Alto</div>
+    </div>
+    <div class="entry-row">
+      <div class="entry-time">09:15</div>
+      <div class="entry-pain-indicator" style="background:#FFC107;color:var(--text)">5</div>
+      <div class="entry-details">
+        <div class="zone">Zona lumbar</div>
+        <div class="notes">Al despertar. Rigidez matutina</div>
+      </div>
+      <div class="entry-tag" style="background:var(--warning-light);color:#9A7200">Medio</div>
+    </div>
+    <div class="entry-row">
+      <div class="entry-time">07:00</div>
+      <div class="entry-pain-indicator" style="background:#4CAF50">3</div>
+      <div class="entry-details">
+        <div class="zone">Cervical</div>
+        <div class="notes">Post-ejercicios matutinos</div>
+      </div>
+      <div class="entry-tag" style="background:var(--success-light);color:var(--success)">Bajo</div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ PATIENTS SCREEN ============ -->
+<div class="screen" id="screen-patients">
+  <div class="status-bar"><span>9:41</span><div class="status-icons"><svg width="20" height="12" viewBox="0 0 20 12"><rect x="0" y="0" width="18" height="12" rx="2" stroke="currentColor" fill="none" stroke-width="1.2"/><rect x="18.5" y="3.5" width="1.5" height="5" rx=".75" fill="currentColor"/><rect x="1.5" y="1.5" width="12" height="9" rx="1" fill="currentColor"/></svg></div></div>
+  <div class="header">
+    <div class="header-left"><h1>Pacientes</h1><p>12 pacientes activos</p></div>
+    <div class="avatar">DG</div>
+  </div>
+  <div class="search-bar">
+    <span class="search-icon">🔍</span>
+    <input type="text" placeholder="Buscar paciente..." oninput="filterPatients(this.value)">
+  </div>
+  <div class="tabs">
+    <div class="tab active">Activos</div>
+    <div class="tab">Alta reciente</div>
+    <div class="tab">Todos</div>
+  </div>
+  <div id="patientList">
+    <div class="patient-list-item" onclick="selectPatient('María López')">
+      <div class="pl-avatar" style="background:#E8734A">ML</div>
+      <div class="pl-info"><div class="pl-name">María López Fernández</div><div class="pl-detail">Lumbalgia crónica · Sesión 12/20</div></div>
+      <div class="pl-pain" style="color:#F44336">8</div>
+      <div class="pl-arrow">›</div>
+    </div>
+    <div class="patient-list-item" onclick="selectPatient('Carlos Ruiz')">
+      <div class="pl-avatar" style="background:#1B6B5A">CR</div>
+      <div class="pl-info"><div class="pl-name">Carlos Ruiz Martín</div><div class="pl-detail">Prótesis rodilla · Sesión 8/15</div></div>
+      <div class="pl-pain" style="color:#FFC107">4</div>
+      <div class="pl-arrow">›</div>
+    </div>
+    <div class="patient-list-item" onclick="selectPatient('Ana Torres')">
+      <div class="pl-avatar" style="background:#7C5CFC">AT</div>
+      <div class="pl-info"><div class="pl-name">Ana Torres García</div><div class="pl-detail">Hombro congelado · Sesión 5/12</div></div>
+      <div class="pl-pain" style="color:#FF9800">6</div>
+      <div class="pl-arrow">›</div>
+    </div>
+    <div class="patient-list-item" onclick="selectPatient('Pedro Sánchez')">
+      <div class="pl-avatar" style="background:#3498DB">PS</div>
+      <div class="pl-info"><div class="pl-name">Pedro Sánchez Gómez</div><div class="pl-detail">Cervicalgia · Sesión 3/10</div></div>
+      <div class="pl-pain" style="color:#4CAF50">2</div>
+      <div class="pl-arrow">›</div>
+    </div>
+    <div class="patient-list-item" onclick="selectPatient('Laura Díaz')">
+      <div class="pl-avatar" style="background:#E91E63">LD</div>
+      <div class="pl-info"><div class="pl-name">Laura Díaz Moreno</div><div class="pl-detail">Fascitis plantar · Sesión 7/10</div></div>
+      <div class="pl-pain" style="color:#FFC107">5</div>
+      <div class="pl-arrow">›</div>
+    </div>
+    <div class="patient-list-item" onclick="selectPatient('Javier Romero')">
+      <div class="pl-avatar" style="background:#00897B">JR</div>
+      <div class="pl-info"><div class="pl-name">Javier Romero Vidal</div><div class="pl-detail">Esguince tobillo · Sesión 4/8</div></div>
+      <div class="pl-pain" style="color:#4CAF50">3</div>
+      <div class="pl-arrow">›</div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ BODY MAP SCREEN ============ -->
+<div class="screen" id="screen-bodymap">
+  <div class="status-bar"><span>9:41</span><div class="status-icons"><svg width="20" height="12" viewBox="0 0 20 12"><rect x="0" y="0" width="18" height="12" rx="2" stroke="currentColor" fill="none" stroke-width="1.2"/><rect x="18.5" y="3.5" width="1.5" height="5" rx=".75" fill="currentColor"/><rect x="1.5" y="1.5" width="12" height="9" rx="1" fill="currentColor"/></svg></div></div>
+  <div class="header">
+    <div class="header-left"><h1>Mapa corporal</h1><p>María López · Toca para marcar zona</p></div>
+  </div>
+  <div class="body-map-container">
+    <svg class="body-svg" viewBox="0 0 200 380">
+      <circle class="body-zone" data-zone="Cabeza" cx="100" cy="32" r="26" onclick="toggleZone(this)"/>
+      <rect class="body-zone pain-mid" data-zone="Cervical" x="88" y="58" width="24" height="20" rx="6" onclick="toggleZone(this)"/>
+      <ellipse class="body-zone" data-zone="Hombro izq." cx="55" cy="90" rx="22" ry="14" onclick="toggleZone(this)"/>
+      <ellipse class="body-zone" data-zone="Hombro der." cx="145" cy="90" rx="22" ry="14" onclick="toggleZone(this)"/>
+      <rect class="body-zone" data-zone="Tórax" x="62" y="100" width="76" height="55" rx="10" onclick="toggleZone(this)"/>
+      <rect class="body-zone pain-high" data-zone="Zona lumbar" x="68" y="155" width="64" height="45" rx="8" onclick="toggleZone(this)"/>
+      <rect class="body-zone" data-zone="Brazo izq." x="28" y="100" width="22" height="65" rx="10" onclick="toggleZone(this)"/>
+      <rect class="body-zone" data-zone="Brazo der." x="150" y="100" width="22" height="65" rx="10" onclick="toggleZone(this)"/>
+      <ellipse class="body-zone" data-zone="Mano izq." cx="35" cy="185" rx="12" ry="16" onclick="toggleZone(this)"/>
+      <ellipse class="body-zone" data-zone="Mano der." cx="165" cy="185" rx="12" ry="16" onclick="toggleZone(this)"/>
+      <rect class="body-zone" data-zone="Cadera" x="62" y="200" width="76" height="30" rx="10" onclick="toggleZone(this)"/>
+      <rect class="body-zone" data-zone="Muslo izq." x="62" y="232" width="32" height="60" rx="12" onclick="toggleZone(this)"/>
+      <rect class="body-zone" data-zone="Muslo der." x="106" y="232" width="32" height="60" rx="12" onclick="toggleZone(this)"/>
+      <circle class="body-zone" data-zone="Rodilla izq." cx="78" cy="305" r="14" onclick="toggleZone(this)"/>
+      <circle class="body-zone" data-zone="Rodilla der." cx="122" cy="305" r="14" onclick="toggleZone(this)"/>
+      <rect class="body-zone" data-zone="Pierna izq." x="66" y="320" width="24" height="40" rx="10" onclick="toggleZone(this)"/>
+      <rect class="body-zone" data-zone="Pierna der." x="110" y="320" width="24" height="40" rx="10" onclick="toggleZone(this)"/>
+    </svg>
+    <div class="zone-legend">
+      <span><div class="dot" style="background:#4CAF50"></div> Leve (1-3)</span>
+      <span><div class="dot" style="background:#FFC107"></div> Moderado (4-6)</span>
+      <span><div class="dot" style="background:#F44336"></div> Severo (7-10)</span>
+    </div>
+  </div>
+  <div id="zoneInfo" class="px-20 mb-16" style="display:none">
+    <div class="card" style="margin:0">
+      <div class="flex-between mb-8">
+        <span style="font-weight:700;font-size:16px" id="zoneInfoName">—</span>
+        <span class="entry-tag" id="zoneInfoTag" style="background:var(--danger-light);color:var(--danger)">—</span>
+      </div>
+      <div style="font-size:13px;color:var(--text-secondary)" id="zoneInfoDetail">Selecciona una zona para ver detalles</div>
+    </div>
+  </div>
+  <div class="px-20">
+    <button class="btn btn-primary" onclick="openNewEntry()">+ Registrar dolor en zona</button>
+  </div>
+</div>
+
+<!-- ============ MEDS SCREEN ============ -->
+<div class="screen" id="screen-meds">
+  <div class="status-bar"><span>9:41</span><div class="status-icons"><svg width="20" height="12" viewBox="0 0 20 12"><rect x="0" y="0" width="18" height="12" rx="2" stroke="currentColor" fill="none" stroke-width="1.2"/><rect x="18.5" y="3.5" width="1.5" height="5" rx=".75" fill="currentColor"/><rect x="1.5" y="1.5" width="12" height="9" rx="1" fill="currentColor"/></svg></div></div>
+  <div class="header"><div class="header-left"><h1>Medicación</h1><p>María López · Tratamiento activo</p></div></div>
+
+  <div class="alert-card success">
+    <span class="alert-icon">✅</span>
+    <div class="alert-content">
+      <div class="alert-title">Adherencia al tratamiento: 78%</div>
+      <div class="alert-text">3 de 4 tomas completadas hoy</div>
+      <div class="progress-bar"><div class="progress-fill" style="width:78%;background:var(--success)"></div></div>
+    </div>
+  </div>
+
+  <div class="section-title"><h2>Pauta actual</h2></div>
+  <div class="card">
+    <div class="med-item">
+      <div class="med-icon" style="background:var(--primary-light)">💊</div>
+      <div class="med-info">
+        <div class="med-name">Ibuprofeno 600mg</div>
+        <div class="med-dose">1 comp · cada 8h · con comida</div>
+      </div>
+      <span class="med-time-badge" style="background:var(--success-light);color:var(--success)">Tomado</span>
+    </div>
+    <div class="med-item">
+      <div class="med-icon" style="background:var(--accent-light)">💊</div>
+      <div class="med-info">
+        <div class="med-name">Tramadol 50mg</div>
+        <div class="med-dose">1 comp · rescate · máx 3/día</div>
+      </div>
+      <span class="med-time-badge" style="background:var(--warning-light);color:#9A7200">Pendiente</span>
+    </div>
+    <div class="med-item">
+      <div class="med-icon" style="background:#EDE9FF">🧴</div>
+      <div class="med-info">
+        <div class="med-name">Diclofenaco gel 1%</div>
+        <div class="med-dose">Aplicar zona lumbar · 3 veces/día</div>
+      </div>
+      <span class="med-time-badge" style="background:var(--success-light);color:var(--success)">Tomado</span>
+    </div>
+    <div class="med-item">
+      <div class="med-icon" style="background:var(--primary-light)">💊</div>
+      <div class="med-info">
+        <div class="med-name">Omeprazol 20mg</div>
+        <div class="med-dose">1 comp · mañana · en ayunas</div>
+      </div>
+      <span class="med-time-badge" style="background:var(--success-light);color:var(--success)">Tomado</span>
+    </div>
+  </div>
+
+  <div class="section-title"><h2>Efectividad percibida</h2></div>
+  <div class="card">
+    <div style="font-size:13px;color:var(--text-secondary);margin-bottom:10px">Reducción del dolor post-medicación</div>
+    <div style="display:flex;gap:8px;align-items:flex-end;height:100px;margin-bottom:6px">
+      <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px">
+        <span style="font-size:11px;font-weight:600">-2.1</span>
+        <div style="width:100%;background:var(--primary);border-radius:4px 4px 0 0;height:60px"></div>
+        <span style="font-size:10px;color:var(--text-tertiary)">Ibu</span>
+      </div>
+      <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px">
+        <span style="font-size:11px;font-weight:600">-3.5</span>
+        <div style="width:100%;background:var(--accent);border-radius:4px 4px 0 0;height:90px"></div>
+        <span style="font-size:10px;color:var(--text-tertiary)">Tram</span>
+      </div>
+      <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px">
+        <span style="font-size:11px;font-weight:600">-1.2</span>
+        <div style="width:100%;background:#7C5CFC;border-radius:4px 4px 0 0;height:35px"></div>
+        <span style="font-size:10px;color:var(--text-tertiary)">Diclo</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ EXERCISES SCREEN ============ -->
+<div class="screen" id="screen-exercises">
+  <div class="status-bar"><span>9:41</span><div class="status-icons"><svg width="20" height="12" viewBox="0 0 20 12"><rect x="0" y="0" width="18" height="12" rx="2" stroke="currentColor" fill="none" stroke-width="1.2"/><rect x="18.5" y="3.5" width="1.5" height="5" rx=".75" fill="currentColor"/><rect x="1.5" y="1.5" width="12" height="9" rx="1" fill="currentColor"/></svg></div></div>
+  <div class="header"><div class="header-left"><h1>Plan terapéutico</h1><p>María López · Semana 6</p></div></div>
+
+  <div class="card">
+    <div class="flex-between mb-12">
+      <span style="font-weight:700">Progreso semanal</span>
+      <span style="font-size:13px;color:var(--primary);font-weight:600">4/6 sesiones</span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" style="width:67%;background:var(--primary)"></div></div>
+  </div>
+
+  <div class="section-title"><h2>Ejercicios de hoy</h2></div>
+  <div class="card">
+    <div class="med-item">
+      <div class="med-icon" style="background:var(--primary-light);font-size:18px">🧘</div>
+      <div class="med-info">
+        <div class="med-name">Estiramiento lumbar</div>
+        <div class="med-dose">3 series · 30 seg · Intensidad baja</div>
+      </div>
+      <span class="med-time-badge" style="background:var(--success-light);color:var(--success)">✓</span>
+    </div>
+    <div class="med-item">
+      <div class="med-icon" style="background:var(--accent-light);font-size:18px">🏊</div>
+      <div class="med-info">
+        <div class="med-name">Puente glúteo</div>
+        <div class="med-dose">3 series · 12 reps · Intensidad media</div>
+      </div>
+      <span class="med-time-badge" style="background:var(--success-light);color:var(--success)">✓</span>
+    </div>
+    <div class="med-item">
+      <div class="med-icon" style="background:#EDE9FF;font-size:18px">🚶</div>
+      <div class="med-info">
+        <div class="med-name">Caminar en llano</div>
+        <div class="med-dose">20 min · ritmo moderado</div>
+      </div>
+      <span class="med-time-badge" style="background:var(--warning-light);color:#9A7200">Pendiente</span>
+    </div>
+    <div class="med-item">
+      <div class="med-icon" style="background:var(--primary-light);font-size:18px">💆</div>
+      <div class="med-info">
+        <div class="med-name">Respiración diafragmática</div>
+        <div class="med-dose">5 min · 2 veces al día</div>
+      </div>
+      <span class="med-time-badge" style="background:var(--warning-light);color:#9A7200">Pendiente</span>
+    </div>
+  </div>
+
+  <div class="section-title"><h2>Notas del terapeuta</h2></div>
+  <div class="card">
+    <div style="font-size:13px;color:var(--text-secondary);line-height:1.6">
+      Buena evolución en fortalecimiento core. Aumentar tiempo de caminata a 25 min la próxima semana si dolor ≤5. Evitar flexión lumbar forzada. Revisar técnica de puente glúteo - tendencia a hiperextensión.
+    </div>
+    <div style="margin-top:10px;font-size:11px;color:var(--text-tertiary)">Actualizado por Dra. García · Hace 2 días</div>
+  </div>
+</div>
+
+<!-- ============ HISTORY SCREEN ============ -->
+<div class="screen" id="screen-history">
+  <div class="status-bar"><span>9:41</span><div class="status-icons"><svg width="20" height="12" viewBox="0 0 20 12"><rect x="0" y="0" width="18" height="12" rx="2" stroke="currentColor" fill="none" stroke-width="1.2"/><rect x="18.5" y="3.5" width="1.5" height="5" rx=".75" fill="currentColor"/><rect x="1.5" y="1.5" width="12" height="9" rx="1" fill="currentColor"/></svg></div></div>
+  <div class="header"><div class="header-left"><h1>Historial</h1><p>María López · Últimos 30 días</p></div></div>
+
+  <div class="tabs">
+    <div class="tab active">Timeline</div>
+    <div class="tab">Resumen</div>
+    <div class="tab">Informes</div>
+  </div>
+
+  <div class="px-20 mb-12" style="font-size:13px;font-weight:600;color:var(--text-secondary)">Hoy · 6 marzo 2026</div>
+  <div class="timeline">
+    <div class="timeline-item">
+      <div class="timeline-dot" style="background:var(--danger-light)">🔴</div>
+      <div class="timeline-content">
+        <div class="tl-title">Dolor 8/10 · Zona lumbar</div>
+        <div class="tl-time">14:30</div>
+        <div class="tl-desc">Post-caminata 20min. Dolor punzante irradiado a pierna izquierda.</div>
+      </div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-dot" style="background:var(--primary-light)">💊</div>
+      <div class="timeline-content">
+        <div class="tl-title">Ibuprofeno 600mg administrado</div>
+        <div class="tl-time">14:35</div>
+        <div class="tl-desc">Medicación de rescate. Evaluar efecto en 45 min.</div>
+      </div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-dot" style="background:var(--warning-light)">🟡</div>
+      <div class="timeline-content">
+        <div class="tl-title">Dolor 5/10 · Zona lumbar</div>
+        <div class="tl-time">09:15</div>
+        <div class="tl-desc">Rigidez matutina habitual. Mejora tras estiramientos.</div>
+      </div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-dot" style="background:var(--success-light)">🟢</div>
+      <div class="timeline-content">
+        <div class="tl-title">Dolor 3/10 · Cervical</div>
+        <div class="tl-time">07:00</div>
+        <div class="tl-desc">Post-ejercicios matutinos. Sensación de alivio.</div>
+      </div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-dot" style="background:var(--primary-light)">🏋️</div>
+      <div class="timeline-content">
+        <div class="tl-title">Sesión de ejercicios completada</div>
+        <div class="tl-time">06:30</div>
+        <div class="tl-desc">Estiramientos + puente glúteo. 25 min total.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="px-20 mb-12" style="font-size:13px;font-weight:600;color:var(--text-secondary);margin-top:8px">Ayer · 5 marzo 2026</div>
+  <div class="timeline">
+    <div class="timeline-item">
+      <div class="timeline-dot" style="background:var(--warning-light)">🟡</div>
+      <div class="timeline-content">
+        <div class="tl-title">Dolor 6/10 · Zona lumbar</div>
+        <div class="tl-time">18:00</div>
+        <div class="tl-desc">Final de jornada laboral. Sedestación prolongada.</div>
+      </div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-dot" style="background:var(--success-light)">🟢</div>
+      <div class="timeline-content">
+        <div class="tl-title">Dolor 2/10 · Zona lumbar</div>
+        <div class="tl-time">08:00</div>
+        <div class="tl-desc">Buenos indicadores matutinos. Sin rigidez.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SETTINGS SCREEN ============ -->
+<div class="screen" id="screen-settings">
+  <div class="status-bar"><span>9:41</span><div class="status-icons"><svg width="20" height="12" viewBox="0 0 20 12"><rect x="0" y="0" width="18" height="12" rx="2" stroke="currentColor" fill="none" stroke-width="1.2"/><rect x="18.5" y="3.5" width="1.5" height="5" rx=".75" fill="currentColor"/><rect x="1.5" y="1.5" width="12" height="9" rx="1" fill="currentColor"/></svg></div></div>
+  <div class="header"><div class="header-left"><h1>Ajustes</h1><p>Configuración de la app</p></div></div>
+
+  <div class="card" style="text-align:center;padding:24px">
+    <div class="avatar" style="width:64px;height:64px;font-size:22px;margin:0 auto 10px">DG</div>
+    <div style="font-weight:700;font-size:17px">Dra. García Hernández</div>
+    <div style="font-size:13px;color:var(--text-secondary)">Medicina Física y Rehabilitación</div>
+    <div style="font-size:12px;color:var(--text-tertiary);margin-top:4px">Nº Col. 28/12345</div>
+  </div>
+
+  <div class="section-title"><h2>General</h2></div>
+  <div class="card">
+    <div class="med-item" style="border:none;padding:10px 0">
+      <div class="med-icon" style="background:var(--surface-alt)">🔔</div>
+      <div class="med-info"><div class="med-name">Notificaciones</div><div class="med-dose">Alertas de dolor alto</div></div>
+      <div class="pl-arrow">›</div>
+    </div>
+    <div class="med-item" style="border:none;padding:10px 0">
+      <div class="med-icon" style="background:var(--surface-alt)">📊</div>
+      <div class="med-info"><div class="med-name">Exportar informes</div><div class="med-dose">PDF, CSV</div></div>
+      <div class="pl-arrow">›</div>
+    </div>
+    <div class="med-item" style="border:none;padding:10px 0">
+      <div class="med-icon" style="background:var(--surface-alt)">🔒</div>
+      <div class="med-info"><div class="med-name">Privacidad y datos</div><div class="med-dose">RGPD, consentimientos</div></div>
+      <div class="pl-arrow">›</div>
+    </div>
+    <div class="med-item" style="border:none;padding:10px 0">
+      <div class="med-icon" style="background:var(--surface-alt)">🎨</div>
+      <div class="med-info"><div class="med-name">Escala de dolor</div><div class="med-dose">EVA, Wong-Baker, NRS</div></div>
+      <div class="pl-arrow">›</div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ NEW ENTRY MODAL ============ -->
+<div class="modal-overlay" id="newEntryModal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <h2>Registrar dolor</h2>
+
+    <div class="form-group">
+      <label class="form-label">Intensidad del dolor (EVA)</label>
+      <div class="pain-scale" id="painScale">
+        <div class="pain-btn" data-level="0" onclick="selectPain(this)"><span class="num">0</span><span class="emoji">😊</span></div>
+        <div class="pain-btn" data-level="1" onclick="selectPain(this)"><span class="num">1</span><span class="emoji">🙂</span></div>
+        <div class="pain-btn" data-level="2" onclick="selectPain(this)"><span class="num">2</span><span class="emoji">🙂</span></div>
+        <div class="pain-btn" data-level="3" onclick="selectPain(this)"><span class="num">3</span><span class="emoji">😐</span></div>
+        <div class="pain-btn" data-level="4" onclick="selectPain(this)"><span class="num">4</span><span class="emoji">😐</span></div>
+        <div class="pain-btn" data-level="5" onclick="selectPain(this)"><span class="num">5</span><span class="emoji">😟</span></div>
+        <div class="pain-btn" data-level="6" onclick="selectPain(this)"><span class="num">6</span><span class="emoji">😟</span></div>
+        <div class="pain-btn" data-level="7" onclick="selectPain(this)"><span class="num">7</span><span class="emoji">😣</span></div>
+        <div class="pain-btn" data-level="8" onclick="selectPain(this)"><span class="num">8</span><span class="emoji">😣</span></div>
+        <div class="pain-btn" data-level="9" onclick="selectPain(this)"><span class="num">9</span><span class="emoji">😫</span></div>
+        <div class="pain-btn" data-level="10" onclick="selectPain(this)"><span class="num">10</span><span class="emoji">😱</span></div>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Localización</label>
+      <select class="form-select">
+        <option>Zona lumbar</option>
+        <option>Cervical</option>
+        <option>Hombro izquierdo</option>
+        <option>Hombro derecho</option>
+        <option>Rodilla izquierda</option>
+        <option>Rodilla derecha</option>
+        <option>Cadera</option>
+        <option>Tórax</option>
+        <option>Tobillo</option>
+        <option>Otro</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Tipo de dolor</label>
+      <div class="chip-group">
+        <span class="chip" onclick="toggleChip(this)">Punzante</span>
+        <span class="chip" onclick="toggleChip(this)">Quemante</span>
+        <span class="chip" onclick="toggleChip(this)">Opresivo</span>
+        <span class="chip" onclick="toggleChip(this)">Pulsátil</span>
+        <span class="chip" onclick="toggleChip(this)">Sordo</span>
+        <span class="chip" onclick="toggleChip(this)">Irradiado</span>
+        <span class="chip" onclick="toggleChip(this)">Hormigueo</span>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Desencadenante</label>
+      <div class="chip-group">
+        <span class="chip" onclick="toggleChip(this)">Movimiento</span>
+        <span class="chip" onclick="toggleChip(this)">Reposo</span>
+        <span class="chip" onclick="toggleChip(this)">Ejercicio</span>
+        <span class="chip" onclick="toggleChip(this)">Estrés</span>
+        <span class="chip" onclick="toggleChip(this)">Clima</span>
+        <span class="chip" onclick="toggleChip(this)">Sueño</span>
+        <span class="chip" onclick="toggleChip(this)">Espontáneo</span>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Notas clínicas</label>
+      <textarea class="form-textarea" placeholder="Observaciones adicionales..."></textarea>
+    </div>
+
+    <button class="btn btn-primary mb-12" onclick="saveEntry()">Guardar registro</button>
+    <button class="btn btn-outline" onclick="closeModal()">Cancelar</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast" style="position:fixed;top:60px;left:50%;transform:translateX(-50%) translateY(-100px);background:#1A1A1A;color:#fff;padding:12px 24px;border-radius:12px;font-size:14px;font-weight:500;z-index:300;transition:transform .4s cubic-bezier(.4,0,.2,1);pointer-events:none;box-shadow:var(--shadow-lg)">
+  ✓ Registro guardado
+</div>
+
+<script src="js/app.js"></script>
+</body>
+</html>
